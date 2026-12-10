@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# personal data and run outputs
+data/
+traces/
+out/
+*.sqlite
+*.pdf
+
+# local tooling output
+.screenshots/
+*.log

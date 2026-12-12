@@ -1,0 +1,51 @@
+"""Command line entry point: `python -m agent <command>`."""
+
+import argparse
+import json
+from pathlib import Path
+
+DEFAULT_PROFILE = Path("data") / "profile.json"
+
+
+def load_profile(path: str | Path):
+    from agent.schemas import Profile
+
+    return Profile.model_validate_json(Path(path).read_text(encoding="utf-8"))
+
+
+def main(argv: list[str] | None = None, llm=None, sources=None) -> int:
+    parser = argparse.ArgumentParser(prog="agent")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_run = sub.add_parser("run", help="fetch, score and print the top jobs")
+    p_run.add_argument("--profile", default=str(DEFAULT_PROFILE))
+    p_run.add_argument("--top", type=int, default=5)
+    p_run.add_argument("--demo", action="store_true", help="offline demo data and fake LLM")
+
+    args = parser.parse_args(argv)
+
+    if args.command == "run":
+        from agent.pipeline import run_pipeline
+
+        if args.demo:
+            from agent.demo import demo_llm, demo_profile, demo_sources
+
+            profile, llm, sources = demo_profile(), llm or demo_llm(), sources or demo_sources()
+        else:
+            from agent.llm import AnthropicLLM
+            from agent.sources.remotive import RemotiveSource
+
+            profile = load_profile(args.profile)
+            llm = llm or AnthropicLLM()
+            sources = sources or [RemotiveSource()]
+        result = run_pipeline(profile, sources, llm, top_n=args.top)
+        print(f"fetched {result.fetched} jobs, scored {len(result.scored)}")
+        for rank, item in enumerate(result.top, start=1):
+            r = item.result
+            print(f"{rank}. [{r.score}] {item.job.title} - {item.job.company}: {r.one_line_reason}")
+        tokens = {
+            "input_tokens": sum(u.input_tokens for u in result.usage),
+            "output_tokens": sum(u.output_tokens for u in result.usage),
+        }
+        print(json.dumps(tokens))
+    return 0

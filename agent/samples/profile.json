@@ -1,0 +1,74 @@
+{
+  "name": "Sample Candidate",
+  "summary": "Backend and data engineer with 4 years of Python, building APIs and data pipelines.",
+  "target_titles": [
+    "Backend Engineer",
+    "Python Developer",
+    "Data Engineer"
+  ],
+  "years_experience": 4,
+  "seniority": "mid",
+  "skills": [
+    {
+      "name": "Python",
+      "level": "strong"
+    },
+    {
+      "name": "FastAPI",
+      "level": "strong"
+    },
+    {
+      "name": "PostgreSQL",
+      "level": "strong"
+    },
+    {
+      "name": "Docker",
+      "level": "medium"
+    },
+    {
+      "name": "AWS",
+      "level": "medium"
+    },
+    {
+      "name": "Airflow",
+      "level": "medium"
+    },
+    {
+      "name": "Pandas",
+      "level": "strong"
+    },
+    {
+      "name": "Kubernetes",
+      "level": "basic"
+    },
+    {
+      "name": "Angular",
+      "level": "medium"
+    }
+  ],
+  "languages": [
+    "English",
+    "French",
+    "Arabic"
+  ],
+  "location": "Algiers, Algeria",
+  "remote_preference": "remote",
+  "willing_to_relocate": false,
+  "industries": [
+    "fintech",
+    "e-commerce",
+    "edtech"
+  ],
+  "education": [
+    "MSc Computer Science"
+  ],
+  "nice_to_have_keywords": [
+    "data platform",
+    "open source"
+  ],
+  "deal_breakers": [
+    "unpaid internship",
+    "commission only"
+  ],
+  "min_salary": null
+}

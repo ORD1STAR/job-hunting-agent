@@ -3,6 +3,7 @@
 from dataclasses import dataclass, field
 
 from agent.llm import LLM, Usage
+from agent.normalize import normalize_job
 from agent.schemas import Profile, ScoredJob
 from agent.score import score_job
 from agent.sources.base import Source
@@ -20,7 +21,7 @@ def run_pipeline(profile: Profile, sources: list[Source], llm: LLM, top_n: int =
     result = RunResult()
     jobs = []
     for source in sources:
-        jobs.extend(source.fetch(profile))
+        jobs.extend(normalize_job(job) for job in source.fetch(profile))
     result.fetched = len(jobs)
     for job in jobs:
         score, usage = score_job(llm, profile, job)

@@ -1,19 +1,12 @@
 """Remotive public API (remote jobs). Terms: link back to Remotive, no heavy polling."""
 
-import html
-import re
 import urllib.parse
-from datetime import date
 
+from agent.normalize import clean_text, parse_date
 from agent.schemas import Job, Profile
 from agent.sources.base import Source, get_json
 
 API_URL = "https://remotive.com/api/remote-jobs"
-_TAG_RE = re.compile(r"<[^>]+>")
-
-
-def strip_html(text: str) -> str:
-    return re.sub(r"\s+", " ", html.unescape(_TAG_RE.sub(" ", text or ""))).strip()
 
 
 class RemotiveSource(Source):
@@ -31,7 +24,6 @@ class RemotiveSource(Source):
         return jobs
 
     def _to_job(self, item: dict) -> Job:
-        posted = item.get("publication_date", "")[:10]
         return Job(
             id=f"remotive-{item['id']}",
             source=self.name,
@@ -41,6 +33,6 @@ class RemotiveSource(Source):
             location=item.get("candidate_required_location", ""),
             remote=True,
             salary=item.get("salary") or None,
-            description=strip_html(item.get("description", "")),
-            posted_date=date.fromisoformat(posted) if posted else None,
+            description=clean_text(item.get("description", "")),
+            posted_date=parse_date(item.get("publication_date")),
         )

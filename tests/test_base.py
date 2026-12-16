@@ -6,7 +6,7 @@ from agent.llm import AnthropicLLM, FakeLLM, LLMError
 from agent.pipeline import run_pipeline
 from agent.schemas import JobScore, SubScores
 from agent.score import SYSTEM, build_prompt, score_job
-from agent.sources.remotive import RemotiveSource, strip_html
+from agent.sources.remotive import RemotiveSource
 
 
 def test_profile_sample_is_valid():
@@ -21,10 +21,6 @@ def test_remotive_adapter_parses_and_dedupes():
     first = jobs[0]
     assert first.id == "remotive-1001" and first.remote and first.posted_date.year == 2026
     assert "<p>" not in first.description
-
-
-def test_strip_html():
-    assert strip_html("<p>Python &amp; <b>SQL</b></p>") == "Python & SQL"
 
 
 def test_prompt_separates_untrusted_job_text():

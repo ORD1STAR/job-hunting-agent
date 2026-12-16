@@ -5,9 +5,9 @@ of its acceptance criteria hold and tests cover them.
 
 ## 1. Job text normalization
 Clean job fields before anything else uses them.
-- [ ] HTML, entities and whitespace removed from descriptions
-- [ ] Language of the posting detected (en / fr / other) and stored on the job
-- [ ] Posted dates parsed from ISO, RFC 2822 and "3 days ago" forms
+- [x] HTML, entities and whitespace removed from descriptions
+- [x] Language of the posting detected (en / fr / other) and stored on the job
+- [x] Posted dates parsed from ISO, RFC 2822 and "3 days ago" forms
 
 ## 2. SQLite storage
 Jobs, scores and runs in one SQLite file.

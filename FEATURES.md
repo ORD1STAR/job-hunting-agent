@@ -11,9 +11,9 @@ Clean job fields before anything else uses them.
 
 ## 2. SQLite storage
 Jobs, scores and runs in one SQLite file.
-- [ ] Tables for jobs, scores, runs and sent emails, created on first use
-- [ ] Jobs already scored on earlier days are skipped
-- [ ] Re-running the same day does not duplicate rows
+- [x] Tables for jobs, scores, runs and sent emails, created on first use
+- [x] Jobs already scored on earlier days are skipped
+- [x] Re-running the same day does not duplicate rows
 
 ## 3. RemoteOK source
 - [ ] Adapter for the RemoteOK JSON feed with the common `Job` schema

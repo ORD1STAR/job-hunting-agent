@@ -1,31 +1,61 @@
-"""Daily pipeline: fetch -> score -> top N."""
+"""Daily pipeline: fetch -> skip already scored -> score -> top N."""
 
 from dataclasses import dataclass, field
 
-from agent.llm import LLM, Usage
+from agent.llm import LLM, SCORING_MODEL, Usage
 from agent.normalize import normalize_job
 from agent.schemas import Profile, ScoredJob
 from agent.score import score_job
 from agent.sources.base import Source
+from agent.storage import Store
 
 
 @dataclass
 class RunResult:
+    run_id: int | None = None
     fetched: int = 0
+    skipped_seen: int = 0
     scored: list[ScoredJob] = field(default_factory=list)
     top: list[ScoredJob] = field(default_factory=list)
     usage: list[Usage] = field(default_factory=list)
 
 
-def run_pipeline(profile: Profile, sources: list[Source], llm: LLM, top_n: int = 5) -> RunResult:
+def run_pipeline(
+    profile: Profile,
+    sources: list[Source],
+    llm: LLM,
+    top_n: int = 5,
+    store: Store | None = None,
+) -> RunResult:
     result = RunResult()
+    if store is not None:
+        result.run_id = store.start_run()
     jobs = []
     for source in sources:
         jobs.extend(normalize_job(job) for job in source.fetch(profile))
     result.fetched = len(jobs)
+
+    if store is not None:
+        store.upsert_jobs(jobs)
+        seen = store.scored_ids()
+        result.skipped_seen = sum(job.id in seen for job in jobs)
+        jobs = [job for job in jobs if job.id not in seen]
+
     for job in jobs:
         score, usage = score_job(llm, profile, job)
         result.scored.append(ScoredJob(job=job, result=score))
         result.usage.append(usage)
+        if store is not None:
+            store.save_score(job.id, score, run_id=result.run_id, model=SCORING_MODEL)
+
     result.top = sorted(result.scored, key=lambda s: s.result.score, reverse=True)[:top_n]
+    if store is not None:
+        store.finish_run(
+            result.run_id,
+            {
+                "fetched": result.fetched,
+                "skipped_seen": result.skipped_seen,
+                "scored": len(result.scored),
+            },
+        )
     return result

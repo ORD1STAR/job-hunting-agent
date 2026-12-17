@@ -22,9 +22,9 @@ Jobs, scores and runs in one SQLite file.
 
 ## 4. RSS source
 We Work Remotely and company career feeds.
-- [ ] Generic RSS/Atom adapter configured by feed URL
-- [ ] Company and title split from "Company: Title" item titles
-- [ ] Tested on saved RSS and Atom files
+- [x] Generic RSS/Atom adapter configured by feed URL
+- [x] Company and title split from "Company: Title" item titles
+- [x] Tested on saved RSS and Atom files
 
 ## 5. Adzuna source
 - [ ] Adapter for the Adzuna search API (country, keywords from target titles)

@@ -16,9 +16,9 @@ Jobs, scores and runs in one SQLite file.
 - [x] Re-running the same day does not duplicate rows
 
 ## 3. RemoteOK source
-- [ ] Adapter for the RemoteOK JSON feed with the common `Job` schema
-- [ ] Tags are kept in the description so skills can match
-- [ ] Tested on a saved response, no network
+- [x] Adapter for the RemoteOK JSON feed with the common `Job` schema
+- [x] Tags are kept in the description so skills can match
+- [x] Tested on a saved response, no network
 
 ## 4. RSS source
 We Work Remotely and company career feeds.

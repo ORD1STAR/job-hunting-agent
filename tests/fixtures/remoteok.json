@@ -1,0 +1,31 @@
+[
+  {
+    "legal": "API Terms of Service: please link back to RemoteOK."
+  },
+  {
+    "id": "201",
+    "slug": "backend-dev-acme",
+    "url": "https://remoteok.com/remote-jobs/201",
+    "position": "Backend Developer",
+    "company": "Acme",
+    "location": "",
+    "tags": [
+      "python",
+      "django",
+      "postgres"
+    ],
+    "description": "<p>Build our API.</p>",
+    "date": "2026-10-25T10:00:00+00:00",
+    "salary_min": 50000,
+    "salary_max": 70000
+  },
+  {
+    "id": "202",
+    "position": "Data Analyst",
+    "company": "Beta",
+    "location": "Europe",
+    "tags": [],
+    "description": "SQL dashboards",
+    "epoch": 1792700000
+  }
+]

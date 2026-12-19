@@ -38,9 +38,9 @@ One failing source never stops the run.
 - [x] The run fails only when every source fails
 
 ## 7. Deduplication
-- [ ] Exact URL duplicates removed
-- [ ] Near duplicates by (company, title, location) similarity removed across sources
-- [ ] The copy with the longest description is kept
+- [x] Exact URL duplicates removed
+- [x] Near duplicates by (company, title, location) similarity removed across sources
+- [x] The copy with the longest description is kept
 
 ## 8. Hard filters
 Cheap rules before spending tokens.

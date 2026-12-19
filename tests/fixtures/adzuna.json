@@ -1,0 +1,33 @@
+{
+  "count": 2,
+  "results": [
+    {
+      "id": "4001",
+      "title": "<strong>Développeur Python</strong> (H/F)",
+      "company": {
+        "display_name": "Datalyon"
+      },
+      "location": {
+        "display_name": "Lyon, Rhône"
+      },
+      "description": "Nous recherchons un développeur Python avec Django et PostgreSQL...",
+      "redirect_url": "https://www.adzuna.fr/land/ad/4001",
+      "created": "2026-10-26T07:30:00Z",
+      "salary_min": 42000,
+      "salary_max": 50000
+    },
+    {
+      "id": "4002",
+      "title": "Backend Engineer - Remote",
+      "company": {
+        "display_name": "Nubo"
+      },
+      "location": {
+        "display_name": "France"
+      },
+      "description": "Go and Python microservices.",
+      "redirect_url": "https://www.adzuna.fr/land/ad/4002",
+      "created": "2026-10-20T07:30:00Z"
+    }
+  ]
+}

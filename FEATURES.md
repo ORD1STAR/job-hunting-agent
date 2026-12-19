@@ -27,9 +27,9 @@ We Work Remotely and company career feeds.
 - [x] Tested on saved RSS and Atom files
 
 ## 5. Adzuna source
-- [ ] Adapter for the Adzuna search API (country, keywords from target titles)
-- [ ] App id and key read from environment variables only; source disabled without them
-- [ ] Tested on a saved response
+- [x] Adapter for the Adzuna search API (country, keywords from target titles)
+- [x] App id and key read from environment variables only; source disabled without them
+- [x] Tested on a saved response
 
 ## 6. Source error isolation
 One failing source never stops the run.

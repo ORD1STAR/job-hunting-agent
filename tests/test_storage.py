@@ -31,7 +31,9 @@ def test_rerun_does_not_duplicate_rows(tmp_path):
 def test_run_stats_and_score_rows(tmp_path):
     store = Store(tmp_path / "jobs.sqlite")
     result = run_pipeline(demo_profile(), demo_sources(), demo_llm(), store=store)
-    assert store.run_stats(result.run_id) == {"fetched": 8, "skipped_seen": 0, "scored": 8}
+    stats = store.run_stats(result.run_id)
+    assert (stats["fetched"], stats["skipped_seen"], stats["scored"]) == (8, 0, 8)
+    assert stats["sources"]["remotive"]["count"] == 8
     row = store.get_score("remotive-1001")
     assert row["model"] == "claude-sonnet-5-5" and row["score"] > 0
 

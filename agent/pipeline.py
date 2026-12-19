@@ -2,8 +2,8 @@
 
 from dataclasses import dataclass, field
 
+from agent.fetch import SourceStats, fetch_all
 from agent.llm import LLM, SCORING_MODEL, Usage
-from agent.normalize import normalize_job
 from agent.schemas import Profile, ScoredJob
 from agent.score import score_job
 from agent.sources.base import Source
@@ -18,6 +18,7 @@ class RunResult:
     scored: list[ScoredJob] = field(default_factory=list)
     top: list[ScoredJob] = field(default_factory=list)
     usage: list[Usage] = field(default_factory=list)
+    source_stats: dict[str, SourceStats] = field(default_factory=dict)
 
 
 def run_pipeline(
@@ -30,9 +31,7 @@ def run_pipeline(
     result = RunResult()
     if store is not None:
         result.run_id = store.start_run()
-    jobs = []
-    for source in sources:
-        jobs.extend(normalize_job(job) for job in source.fetch(profile))
+    jobs, result.source_stats = fetch_all(profile, sources)
     result.fetched = len(jobs)
 
     if store is not None:
@@ -56,6 +55,7 @@ def run_pipeline(
                 "fetched": result.fetched,
                 "skipped_seen": result.skipped_seen,
                 "scored": len(result.scored),
+                "sources": {n: vars(st) for n, st in result.source_stats.items()},
             },
         )
     return result

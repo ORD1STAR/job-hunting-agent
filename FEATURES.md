@@ -33,9 +33,9 @@ We Work Remotely and company career feeds.
 
 ## 6. Source error isolation
 One failing source never stops the run.
-- [ ] Each source runs in isolation; errors are logged with the source name
-- [ ] Per-source stats (count, error, seconds) are part of the run result
-- [ ] The run fails only when every source fails
+- [x] Each source runs in isolation; errors are logged with the source name
+- [x] Per-source stats (count, error, seconds) are part of the run result
+- [x] The run fails only when every source fails
 
 ## 7. Deduplication
 - [ ] Exact URL duplicates removed

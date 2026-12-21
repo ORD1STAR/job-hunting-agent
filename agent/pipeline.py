@@ -1,9 +1,11 @@
-"""Daily pipeline: fetch -> dedupe -> skip already scored -> score -> top N."""
+"""Daily pipeline: fetch -> dedupe -> hard filters -> skip already scored -> score -> top N."""
 
 from dataclasses import dataclass, field
+from datetime import date
 
 from agent.dedupe import dedupe
 from agent.fetch import SourceStats, fetch_all
+from agent.filters import hard_filter
 from agent.llm import LLM, SCORING_MODEL, Usage
 from agent.schemas import Profile, ScoredJob
 from agent.score import score_job
@@ -16,6 +18,7 @@ class RunResult:
     run_id: int | None = None
     fetched: int = 0
     duplicates: int = 0
+    filtered: dict[str, int] = field(default_factory=dict)
     skipped_seen: int = 0
     scored: list[ScoredJob] = field(default_factory=list)
     top: list[ScoredJob] = field(default_factory=list)
@@ -29,6 +32,8 @@ def run_pipeline(
     llm: LLM,
     top_n: int = 5,
     store: Store | None = None,
+    today: date | None = None,
+    excluded_keywords: list[str] | None = None,
 ) -> RunResult:
     result = RunResult()
     if store is not None:
@@ -36,6 +41,7 @@ def run_pipeline(
     jobs, result.source_stats = fetch_all(profile, sources)
     result.fetched = len(jobs)
     jobs, result.duplicates = dedupe(jobs)
+    jobs, result.filtered = hard_filter(jobs, profile, today, excluded_keywords)
 
     if store is not None:
         store.upsert_jobs(jobs)
@@ -57,6 +63,7 @@ def run_pipeline(
             {
                 "fetched": result.fetched,
                 "duplicates": result.duplicates,
+                "filtered": result.filtered,
                 "skipped_seen": result.skipped_seen,
                 "scored": len(result.scored),
                 "sources": {n: vars(st) for n, st in result.source_stats.items()},

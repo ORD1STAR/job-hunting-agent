@@ -1,7 +1,7 @@
 import pytest
 
 from agent.cli import main
-from agent.demo import demo_llm, demo_profile, demo_sources, sample_get
+from agent.demo import DEMO_TODAY, demo_llm, demo_profile, demo_sources, sample_get
 from agent.llm import AnthropicLLM, FakeLLM, LLMError
 from agent.pipeline import run_pipeline
 from agent.schemas import JobScore, SubScores
@@ -44,8 +44,9 @@ def test_score_total_is_forced_to_sum_of_sub_scores():
 
 
 def test_pipeline_ranks_relevant_jobs_first():
-    result = run_pipeline(demo_profile(), demo_sources(), demo_llm(), top_n=3)
-    assert result.fetched == 8 and len(result.scored) == 8
+    result = run_pipeline(demo_profile(), demo_sources(), demo_llm(), top_n=3, today=DEMO_TODAY)
+    assert result.fetched == 8 and len(result.scored) == 4
+    assert result.filtered == {"missing_description": 4}
     titles = [s.job.title for s in result.top]
     assert titles[0] == "Backend Engineer (Python)"
     assert "Sales Associate" not in titles

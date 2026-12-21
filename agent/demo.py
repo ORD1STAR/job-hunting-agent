@@ -5,6 +5,7 @@ fixture the tests build on.
 """
 
 import json
+from datetime import date
 from pathlib import Path
 
 from agent.llm import FakeLLM
@@ -12,6 +13,8 @@ from agent.schemas import JobScore, Profile, SubScores
 from agent.sources.remotive import RemotiveSource
 
 SAMPLES = Path(__file__).resolve().parent / "samples"
+# the sample feed was saved on this day; demo runs use it as "today"
+DEMO_TODAY = date(2026, 10, 29)
 
 
 def demo_profile() -> Profile:

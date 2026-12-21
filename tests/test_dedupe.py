@@ -50,9 +50,9 @@ def test_same_company_different_city_is_kept():
 
 
 def test_pipeline_dedupes_across_sources():
-    from agent.demo import demo_llm, demo_profile, demo_sources
+    from agent.demo import DEMO_TODAY, demo_llm, demo_profile, demo_sources
     from agent.pipeline import run_pipeline
 
-    result = run_pipeline(demo_profile(), demo_sources() * 2, demo_llm())
+    result = run_pipeline(demo_profile(), demo_sources() * 2, demo_llm(), today=DEMO_TODAY)
     assert result.fetched == 16 and result.duplicates == 8
-    assert len(result.scored) == 8
+    assert len(result.scored) == 4

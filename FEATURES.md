@@ -44,9 +44,9 @@ One failing source never stops the run.
 
 ## 8. Hard filters
 Cheap rules before spending tokens.
-- [ ] Postings older than 14 days, missing descriptions and excluded keywords are dropped
-- [ ] Location rules: remote-only profiles drop onsite jobs outside their location
-- [ ] Deal breakers from the profile are applied; each drop has a reason in the stats
+- [x] Postings older than 14 days, missing descriptions and excluded keywords are dropped
+- [x] Location rules: remote-only profiles drop onsite jobs outside their location
+- [x] Deal breakers from the profile are applied; each drop has a reason in the stats
 
 ## 9. Embedding pre-ranking
 Keep the 30–40 most similar jobs before LLM scoring.

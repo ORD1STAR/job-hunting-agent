@@ -50,9 +50,9 @@ Cheap rules before spending tokens.
 
 ## 9. Embedding pre-ranking
 Keep the 30–40 most similar jobs before LLM scoring.
-- [ ] Multilingual sentence-transformers model when available
-- [ ] TF-IDF fallback when the model cannot be loaded (offline)
-- [ ] Only the top K by cosine similarity reach the scorer
+- [x] Multilingual sentence-transformers model when available
+- [x] TF-IDF fallback when the model cannot be loaded (offline)
+- [x] Only the top K by cosine similarity reach the scorer
 
 ## 10. Prompt versioning and injection guard
 - [ ] Prompts live in `prompts/score_v1.txt` and carry a version string stored with each score

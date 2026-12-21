@@ -32,7 +32,7 @@ def main(argv: list[str] | None = None, llm=None, sources=None) -> int:
             from agent.demo import DEMO_TODAY, demo_llm, demo_profile, demo_sources
 
             profile, llm, sources = demo_profile(), llm or demo_llm(), sources or demo_sources()
-            today = DEMO_TODAY
+            today, embedder = DEMO_TODAY, None
         else:
             from agent.llm import AnthropicLLM
             from agent.sources.remotive import RemotiveSource
@@ -40,12 +40,16 @@ def main(argv: list[str] | None = None, llm=None, sources=None) -> int:
             profile = load_profile(args.profile)
             llm = llm or AnthropicLLM()
             sources = sources or [RemotiveSource()]
-            today = None
+            from agent.embed import get_embedder
+
+            today, embedder = None, get_embedder()
         from agent.storage import Store
 
         db = args.db or (None if args.demo else str(Path("data") / "jobs.sqlite"))
         store = Store(db) if db else None
-        result = run_pipeline(profile, sources, llm, top_n=args.top, store=store, today=today)
+        result = run_pipeline(
+            profile, sources, llm, top_n=args.top, store=store, today=today, embedder=embedder
+        )
         print(f"fetched {result.fetched} jobs, scored {len(result.scored)}")
         for rank, item in enumerate(result.top, start=1):
             r = item.result

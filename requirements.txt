@@ -1,2 +1,6 @@
 anthropic>=0.80
 pydantic>=2.5
+numpy>=1.24
+scikit-learn>=1.3
+# optional, better multilingual pre-ranking:
+# sentence-transformers>=2.6

@@ -7,6 +7,7 @@ fetch -> dedupe -> hard filters -> skip already scored -> embedding pre-rank
 from dataclasses import dataclass, field
 from datetime import date
 
+from agent.cost import DEFAULT_DAILY_TOKENS, TokenBudget, totals
 from agent.dedupe import dedupe
 from agent.embed import DEFAULT_TOP_K, Embedder, TfidfEmbedder, pre_rank
 from agent.fetch import SourceStats, fetch_all
@@ -30,6 +31,11 @@ class RunResult:
     top: list[ScoredJob] = field(default_factory=list)
     usage: list[Usage] = field(default_factory=list)
     source_stats: dict[str, SourceStats] = field(default_factory=dict)
+    budget_stopped: bool = False
+
+    @property
+    def totals(self) -> dict:
+        return totals(self.usage)
 
 
 def run_pipeline(
@@ -43,6 +49,7 @@ def run_pipeline(
     top_k: int = DEFAULT_TOP_K,
     embedder: Embedder | None = None,
     prompt_version: str = DEFAULT_PROMPT,
+    daily_token_limit: int = DEFAULT_DAILY_TOKENS,
 ) -> RunResult:
     result = RunResult()
     if store is not None:
@@ -62,8 +69,14 @@ def run_pipeline(
     jobs = [job for job, _ in ranked]
     result.pre_ranked = len(jobs)
 
+    spent_today = store.tokens_spent_today() if store is not None else 0
+    budget = TokenBudget(daily_limit=daily_token_limit, spent=spent_today)
     for job in jobs:
+        if not budget.can_afford():
+            result.budget_stopped = True
+            break
         outcome = score_job(llm, profile, job, prompt_version)
+        budget.record(outcome.usage)
         result.scored.append(ScoredJob(job=job, result=outcome.score))
         result.usage.append(outcome.usage)
         if store is not None:
@@ -85,6 +98,8 @@ def run_pipeline(
                 "filtered": result.filtered,
                 "skipped_seen": result.skipped_seen,
                 "pre_ranked": result.pre_ranked,
+                "budget_stopped": result.budget_stopped,
+                **result.totals,
                 "scored": len(result.scored),
                 "sources": {n: vars(st) for n, st in result.source_stats.items()},
             },

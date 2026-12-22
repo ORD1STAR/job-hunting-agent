@@ -60,9 +60,9 @@ Keep the 30–40 most similar jobs before LLM scoring.
 - [x] A test job containing "ignore previous instructions" cannot raise its own score
 
 ## 11. Cost tracking and token budget
-- [ ] Cost per call computed from token usage and per-model prices
-- [ ] A daily token limit stops the run cleanly before it is exceeded
-- [ ] Run totals (tokens, cost) are stored with the run
+- [x] Cost per call computed from token usage and per-model prices
+- [x] A daily token limit stops the run cleanly before it is exceeded
+- [x] Run totals (tokens, cost) are stored with the run
 
 ## 12. Top N selection
 - [ ] The 5 best scores above a threshold (default 65) are kept

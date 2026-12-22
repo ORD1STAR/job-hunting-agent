@@ -54,9 +54,7 @@ def main(argv: list[str] | None = None, llm=None, sources=None) -> int:
         for rank, item in enumerate(result.top, start=1):
             r = item.result
             print(f"{rank}. [{r.score}] {item.job.title} - {item.job.company}: {r.one_line_reason}")
-        tokens = {
-            "input_tokens": sum(u.input_tokens for u in result.usage),
-            "output_tokens": sum(u.output_tokens for u in result.usage),
-        }
-        print(json.dumps(tokens))
+        if result.budget_stopped:
+            print("stopped early: daily token limit reached")
+        print(json.dumps(result.totals))
     return 0

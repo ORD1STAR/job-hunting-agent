@@ -71,6 +71,17 @@ class Store:
         )
         self.conn.commit()
 
+    def tokens_spent_today(self) -> int:
+        """Tokens used by runs started today (UTC), for the daily budget."""
+        today = _now()[:10]
+        total = 0
+        for row in self.conn.execute(
+            "SELECT stats FROM runs WHERE started_at LIKE ?", (f"{today}%",)
+        ):
+            stats = json.loads(row["stats"]) if row["stats"] else {}
+            total += stats.get("input_tokens", 0) + stats.get("output_tokens", 0)
+        return total
+
     def run_stats(self, run_id: int) -> dict:
         row = self.conn.execute("SELECT stats FROM runs WHERE id = ?", (run_id,)).fetchone()
         return json.loads(row["stats"]) if row and row["stats"] else {}

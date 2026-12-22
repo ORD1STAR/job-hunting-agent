@@ -11,9 +11,9 @@ from agent.dedupe import dedupe
 from agent.embed import DEFAULT_TOP_K, Embedder, TfidfEmbedder, pre_rank
 from agent.fetch import SourceStats, fetch_all
 from agent.filters import hard_filter
-from agent.llm import LLM, SCORING_MODEL, Usage
+from agent.llm import LLM, Usage
 from agent.schemas import Profile, ScoredJob
-from agent.score import score_job
+from agent.score import DEFAULT_PROMPT, score_job
 from agent.sources.base import Source
 from agent.storage import Store
 
@@ -42,6 +42,7 @@ def run_pipeline(
     excluded_keywords: list[str] | None = None,
     top_k: int = DEFAULT_TOP_K,
     embedder: Embedder | None = None,
+    prompt_version: str = DEFAULT_PROMPT,
 ) -> RunResult:
     result = RunResult()
     if store is not None:
@@ -62,11 +63,17 @@ def run_pipeline(
     result.pre_ranked = len(jobs)
 
     for job in jobs:
-        score, usage = score_job(llm, profile, job)
-        result.scored.append(ScoredJob(job=job, result=score))
-        result.usage.append(usage)
+        outcome = score_job(llm, profile, job, prompt_version)
+        result.scored.append(ScoredJob(job=job, result=outcome.score))
+        result.usage.append(outcome.usage)
         if store is not None:
-            store.save_score(job.id, score, run_id=result.run_id, model=SCORING_MODEL)
+            store.save_score(
+                job.id,
+                outcome.score,
+                run_id=result.run_id,
+                model=outcome.model,
+                prompt_version=outcome.prompt_version,
+            )
 
     result.top = sorted(result.scored, key=lambda s: s.result.score, reverse=True)[:top_n]
     if store is not None:

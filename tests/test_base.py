@@ -4,8 +4,9 @@ from agent.cli import main
 from agent.demo import DEMO_TODAY, demo_llm, demo_profile, demo_sources, sample_get
 from agent.llm import AnthropicLLM, FakeLLM, LLMError
 from agent.pipeline import run_pipeline
+from agent.prompts import load_prompt
 from agent.schemas import JobScore, SubScores
-from agent.score import SYSTEM, build_prompt, score_job
+from agent.score import build_prompt, score_job
 from agent.sources.remotive import RemotiveSource
 
 
@@ -27,7 +28,7 @@ def test_prompt_separates_untrusted_job_text():
     job = RemotiveSource(get=sample_get).fetch(demo_profile())[4]
     prompt = build_prompt(demo_profile(), job)
     assert prompt.index("<profile>") < prompt.index("<job_offer>")
-    assert "untrusted data" in SYSTEM
+    assert "untrusted data" in load_prompt("score_v1").text
 
 
 def test_score_total_is_forced_to_sum_of_sub_scores():
@@ -38,9 +39,9 @@ def test_score_total_is_forced_to_sum_of_sub_scores():
                         red_flags=[], one_line_reason="x", low_confidence=False)  # fmt: skip
 
     job = RemotiveSource(get=sample_get).fetch(demo_profile())[0]
-    score, usage = score_job(FakeLLM({"JobScore": bad_total}), demo_profile(), job)
-    assert score.score == 65
-    assert usage.model == "claude-sonnet-5-5"
+    outcome = score_job(FakeLLM({"JobScore": bad_total}), demo_profile(), job)
+    assert outcome.score.score == 65
+    assert outcome.usage.model == "claude-sonnet-5-5"
 
 
 def test_pipeline_ranks_relevant_jobs_first():

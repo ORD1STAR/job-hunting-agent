@@ -22,7 +22,7 @@ embeddings = ["sentence-transformers>=2.6"]
 include = ["agent*"]
 
 [tool.setuptools.package-data]
-agent = ["samples/*.json"]
+agent = ["samples/*.json", "prompts/*.txt"]
 
 [tool.ruff]
 line-length = 100

@@ -55,9 +55,9 @@ Keep the 30–40 most similar jobs before LLM scoring.
 - [x] Only the top K by cosine similarity reach the scorer
 
 ## 10. Prompt versioning and injection guard
-- [ ] Prompts live in `prompts/score_v1.txt` and carry a version string stored with each score
-- [ ] Job text is wrapped as data and instruction-like text is flagged as a red flag
-- [ ] A test job containing "ignore previous instructions" cannot raise its own score
+- [x] Prompts live in `prompts/score_v1.txt` and carry a version string stored with each score
+- [x] Job text is wrapped as data and instruction-like text is flagged as a red flag
+- [x] A test job containing "ignore previous instructions" cannot raise its own score
 
 ## 11. Cost tracking and token budget
 - [ ] Cost per call computed from token usage and per-model prices

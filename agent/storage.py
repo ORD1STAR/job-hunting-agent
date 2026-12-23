@@ -32,6 +32,14 @@ CREATE TABLE IF NOT EXISTS scores (
     prompt_version TEXT,
     created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS letters (
+    job_id TEXT PRIMARY KEY REFERENCES jobs(id),
+    run_id INTEGER REFERENCES runs(id),
+    language TEXT,
+    text TEXT NOT NULL,
+    check_result TEXT,
+    created_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS emails (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     run_id INTEGER REFERENCES runs(id),
@@ -124,6 +132,33 @@ class Store:
         row = self.conn.execute("SELECT * FROM scores WHERE job_id = ?", (job_id,)).fetchone()
         return dict(row) if row else None
 
+    # --- letters ------------------------------------------------------------
+    def save_letter(
+        self,
+        job_id: str,
+        text: str,
+        language: str,
+        run_id: int | None = None,
+        check_result: dict | None = None,
+    ) -> None:
+        self.conn.execute(
+            "INSERT OR REPLACE INTO letters (job_id, run_id, language, text, check_result, "
+            "created_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (
+                job_id,
+                run_id,
+                language,
+                text,
+                json.dumps(check_result) if check_result else None,
+                _now(),
+            ),
+        )
+        self.conn.commit()
+
+    def get_letter(self, job_id: str) -> dict | None:
+        row = self.conn.execute("SELECT * FROM letters WHERE job_id = ?", (job_id,)).fetchone()
+        return dict(row) if row else None
+
     # --- emails -------------------------------------------------------------
     def save_email(self, run_id: int | None, recipient: str | None, subject: str, html: str) -> int:
         cur = self.conn.execute(
@@ -134,6 +169,6 @@ class Store:
         return cur.lastrowid
 
     def count(self, table: str) -> int:
-        if table not in {"jobs", "runs", "scores", "emails"}:
+        if table not in {"jobs", "runs", "scores", "letters", "emails"}:
             raise ValueError(table)
         return self.conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]

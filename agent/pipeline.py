@@ -1,7 +1,7 @@
 """Daily pipeline.
 
 fetch -> dedupe -> hard filters -> skip already scored -> embedding pre-rank
--> LLM score -> top N
+-> LLM score -> top N -> cover letters
 """
 
 from dataclasses import dataclass, field
@@ -12,8 +12,9 @@ from agent.dedupe import dedupe
 from agent.embed import DEFAULT_TOP_K, Embedder, TfidfEmbedder, pre_rank
 from agent.fetch import SourceStats, fetch_all
 from agent.filters import hard_filter
+from agent.letters import LetterTooLong, write_letter
 from agent.llm import LLM, Usage
-from agent.schemas import Profile, ScoredJob
+from agent.schemas import CoverLetter, Profile, ScoredJob
 from agent.score import DEFAULT_PROMPT, score_job
 from agent.select import DEFAULT_MIN_SCORE, DEFAULT_TOP_N, select_top
 from agent.sources.base import Source
@@ -33,6 +34,8 @@ class RunResult:
     usage: list[Usage] = field(default_factory=list)
     source_stats: dict[str, SourceStats] = field(default_factory=dict)
     budget_stopped: bool = False
+    letters: dict[str, CoverLetter] = field(default_factory=dict)
+    letter_errors: dict[str, str] = field(default_factory=dict)
 
     @property
     def totals(self) -> dict:
@@ -52,6 +55,8 @@ def run_pipeline(
     prompt_version: str = DEFAULT_PROMPT,
     daily_token_limit: int = DEFAULT_DAILY_TOKENS,
     min_score: int = DEFAULT_MIN_SCORE,
+    write_letters: bool = True,
+    style_samples: list[str] | None = None,
 ) -> RunResult:
     result = RunResult()
     if store is not None:
@@ -91,6 +96,22 @@ def run_pipeline(
             )
 
     result.top = select_top(result.scored, n=top_n, min_score=min_score)
+    if write_letters:
+        for item in result.top:
+            if not budget.can_afford():
+                result.budget_stopped = True
+                break
+            try:
+                letter, usages = write_letter(llm, profile, item.job, style_samples)
+            except LetterTooLong as err:
+                result.letter_errors[item.job.id] = str(err)
+                continue
+            for usage in usages:
+                budget.record(usage)
+            result.usage.extend(usages)
+            result.letters[item.job.id] = letter
+            if store is not None:
+                store.save_letter(item.job.id, letter.text, letter.language, result.run_id)
     if store is not None:
         store.finish_run(
             result.run_id,

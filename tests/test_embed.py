@@ -27,7 +27,13 @@ def test_pre_rank_keeps_most_similar_first():
 def test_only_top_k_reach_the_scorer():
     llm = demo_llm()
     result = run_pipeline(
-        demo_profile(), demo_sources(), llm, today=DEMO_TODAY, top_k=2, embedder=TfidfEmbedder()
+        demo_profile(),
+        demo_sources(),
+        llm,
+        today=DEMO_TODAY,
+        top_k=2,
+        embedder=TfidfEmbedder(),
+        write_letters=False,
     )
     assert len(llm.calls) == 2 and len(result.scored) == 2
     assert result.pre_ranked == 2

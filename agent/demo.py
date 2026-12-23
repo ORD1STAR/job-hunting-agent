@@ -9,7 +9,7 @@ from datetime import date
 from pathlib import Path
 
 from agent.llm import FakeLLM
-from agent.schemas import JobScore, Profile, SubScores
+from agent.schemas import CoverLetter, JobScore, Profile, SubScores
 from agent.sources.remotive import RemotiveSource
 
 SAMPLES = Path(__file__).resolve().parent / "samples"
@@ -19,6 +19,10 @@ DEMO_TODAY = date(2026, 10, 29)
 
 def demo_profile() -> Profile:
     return Profile.model_validate_json((SAMPLES / "profile.json").read_text(encoding="utf-8"))
+
+
+def demo_style() -> list[str]:
+    return (SAMPLES / "style.txt").read_text(encoding="utf-8").strip().split("\n\n")
 
 
 def sample_get(url: str) -> str:
@@ -62,5 +66,61 @@ def keyword_score(system: str, user: str) -> JobScore:
     )
 
 
+def _between(text: str, start: str, end: str) -> str:
+    return text.split(start, 1)[1].split(end, 1)[0]
+
+
+LETTER_EN = (
+    "Dear {company} team,\n\n"
+    "I am applying for the {title} role. I am a {seniority}-level engineer with "
+    "{years} years of experience, and my strongest skills are {skills}. {summary} "
+    "Your posting describes work I already do every week: designing services, keeping "
+    "them reliable and making data easy to use for the people who depend on it. "
+    "I like small teams where engineers own a feature from the first discussion to "
+    "production, and I write tests and documentation as part of the job, not after it. "
+    "I work remotely from {location}, I am comfortable with written, asynchronous "
+    "communication, and I speak {languages}. I would be glad to explain how my recent "
+    "projects map to your needs and to learn more about the problems your team is "
+    "solving right now. Thank you for your time and consideration.\n\n"
+    "Best regards,\n{name}"
+)
+LETTER_FR = (
+    "Bonjour à l'équipe {company},\n\n"
+    "Je vous propose ma candidature pour le poste de {title}. Je suis ingénieur de "
+    "niveau {seniority} avec {years} ans d'expérience, et mes compétences les plus "
+    "solides sont {skills}. Votre annonce décrit un travail que je fais déjà chaque "
+    "semaine : concevoir des services, les rendre fiables et rendre les données faciles "
+    "à utiliser pour les équipes qui en dépendent. J'aime les petites équipes où les "
+    "ingénieurs suivent une fonctionnalité de la première discussion jusqu'à la mise en "
+    "production, et j'écris les tests et la documentation au fil du travail. Je travaille "
+    "à distance depuis {location}, je suis à l'aise avec une communication écrite et "
+    "asynchrone, et je parle {languages}. Je serais heureux de vous montrer comment mes "
+    "projets récents répondent à vos besoins et d'en apprendre davantage sur les sujets "
+    "de votre équipe. Merci pour votre temps et votre attention.\n\n"
+    "Bien cordialement,\n{name}"
+)
+
+
+def template_letter(system: str, user: str) -> CoverLetter:
+    """Profile-only letter in the requested language (no invented facts)."""
+    language = _between(user, "<language>", "</language>")
+    profile = json.loads(_between(user, "<profile>", "</profile>"))
+    job = json.loads(_between(user, "<job_offer>", "</job_offer>"))
+    strong = [s["name"] for s in profile["skills"] if s["level"] == "strong"][:3]
+    template = LETTER_FR if language == "French" else LETTER_EN
+    text = template.format(
+        company=job["company"],
+        title=job["title"],
+        seniority=profile["seniority"],
+        years=int(profile["years_experience"]),
+        skills=", ".join(strong),
+        summary=profile["summary"] if language != "French" else "",
+        location=profile["location"],
+        languages=", ".join(profile["languages"]),
+        name=profile["name"],
+    )
+    return CoverLetter(text=text, language=language)
+
+
 def demo_llm() -> FakeLLM:
-    return FakeLLM(responders={"JobScore": keyword_score})
+    return FakeLLM(responders={"JobScore": keyword_score, "CoverLetter": template_letter})

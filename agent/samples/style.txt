@@ -1,0 +1,3 @@
+I like building things that people actually use, and I care about the boring parts: tests, logs and clear documentation.
+
+When I join a project, I start by reading the code and asking questions, then I ship something small in the first week.

@@ -43,7 +43,12 @@ class FixedUsageLLM:
 
 def test_pipeline_stops_cleanly_at_the_limit():
     result = run_pipeline(
-        demo_profile(), demo_sources(), FixedUsageLLM(), today=DEMO_TODAY, daily_token_limit=4_800
+        demo_profile(),
+        demo_sources(),
+        FixedUsageLLM(),
+        today=DEMO_TODAY,
+        daily_token_limit=4_800,
+        write_letters=False,
     )
     # call 1 (estimate 4000) and call 2 (estimate 2000) fit; a third would reach 6000
     assert result.budget_stopped is True

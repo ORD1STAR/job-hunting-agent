@@ -70,9 +70,9 @@ Keep the 30–40 most similar jobs before LLM scoring.
 - [x] Ties are broken by date, newest first
 
 ## 13. Cover letters
-- [ ] 150–200 word letter in the language of the job post
-- [ ] Style guided by sample paragraphs written by the user
-- [ ] Letters longer than 200 words are rejected and regenerated once
+- [x] 150–200 word letter in the language of the job post
+- [x] Style guided by sample paragraphs written by the user
+- [x] Letters longer than 200 words are rejected and regenerated once
 
 ## 14. Grounding check
 - [ ] A check step lists claims in the letter that are not in the profile

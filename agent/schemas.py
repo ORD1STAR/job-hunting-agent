@@ -68,3 +68,8 @@ class JobScore(BaseModel):
 class ScoredJob(BaseModel):
     job: Job
     result: JobScore
+
+
+class CoverLetter(BaseModel):
+    text: str = Field(description="the letter body, 150 to 200 words")
+    language: str = Field(description="language the letter is written in")

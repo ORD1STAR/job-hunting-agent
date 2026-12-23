@@ -9,7 +9,7 @@ from datetime import date
 from pathlib import Path
 
 from agent.llm import FakeLLM
-from agent.schemas import CoverLetter, JobScore, Profile, SubScores
+from agent.schemas import CoverLetter, GroundingReport, JobScore, Profile, SubScores
 from agent.sources.remotive import RemotiveSource
 
 SAMPLES = Path(__file__).resolve().parent / "samples"
@@ -122,5 +122,25 @@ def template_letter(system: str, user: str) -> CoverLetter:
     return CoverLetter(text=text, language=language)
 
 
+# tools a letter could falsely claim; the demo checker flags any not in the profile
+TECH_TERMS = ["Java", "Rust", "Go", "React", "Spark", "Kafka", "Scala", "Terraform", "Kotlin"]
+
+
+def keyword_grounding(system: str, user: str) -> GroundingReport:
+    profile = _between(user, "<profile>", "</profile>").lower()
+    letter = _between(user, "<letter>", "</letter>")
+    words = set(letter.replace(",", " ").replace(".", " ").split())
+    claims = [
+        f"claims {t} experience" for t in TECH_TERMS if t in words and t.lower() not in profile
+    ]
+    return GroundingReport(unsupported_claims=claims)
+
+
 def demo_llm() -> FakeLLM:
-    return FakeLLM(responders={"JobScore": keyword_score, "CoverLetter": template_letter})
+    return FakeLLM(
+        responders={
+            "JobScore": keyword_score,
+            "CoverLetter": template_letter,
+            "GroundingReport": keyword_grounding,
+        }
+    )

@@ -75,9 +75,9 @@ Keep the 30–40 most similar jobs before LLM scoring.
 - [x] Letters longer than 200 words are rejected and regenerated once
 
 ## 14. Grounding check
-- [ ] A check step lists claims in the letter that are not in the profile
-- [ ] Letters with unsupported claims are regenerated (max 2 tries) or dropped
-- [ ] The check result is stored with the letter
+- [x] A check step lists claims in the letter that are not in the profile
+- [x] Letters with unsupported claims are regenerated (max 2 tries) or dropped
+- [x] The check result is stored with the letter
 
 ## 15. HTML email
 - [ ] "Top N jobs for <date>" email with one card per job: title, company, score, reason, skills, link, letter

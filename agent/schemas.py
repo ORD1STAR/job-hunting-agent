@@ -73,3 +73,9 @@ class ScoredJob(BaseModel):
 class CoverLetter(BaseModel):
     text: str = Field(description="the letter body, 150 to 200 words")
     language: str = Field(description="language the letter is written in")
+
+
+class GroundingReport(BaseModel):
+    unsupported_claims: list[str] = Field(
+        description="claims in the letter that the profile does not support"
+    )

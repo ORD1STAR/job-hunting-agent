@@ -12,7 +12,8 @@ from agent.dedupe import dedupe
 from agent.embed import DEFAULT_TOP_K, Embedder, TfidfEmbedder, pre_rank
 from agent.fetch import SourceStats, fetch_all
 from agent.filters import hard_filter
-from agent.letters import LetterTooLong, write_letter
+from agent.grounding import grounded_letter
+from agent.letters import LetterTooLong
 from agent.llm import LLM, Usage
 from agent.schemas import CoverLetter, Profile, ScoredJob
 from agent.score import DEFAULT_PROMPT, score_job
@@ -102,16 +103,25 @@ def run_pipeline(
                 result.budget_stopped = True
                 break
             try:
-                letter, usages = write_letter(llm, profile, item.job, style_samples)
+                outcome = grounded_letter(llm, profile, item.job, style_samples)
             except LetterTooLong as err:
                 result.letter_errors[item.job.id] = str(err)
                 continue
-            for usage in usages:
+            for usage in outcome.usages:
                 budget.record(usage)
-            result.usage.extend(usages)
-            result.letters[item.job.id] = letter
+            result.usage.extend(outcome.usages)
+            if not outcome.grounded:
+                result.letter_errors[item.job.id] = "unsupported claims after retries"
+                continue
+            result.letters[item.job.id] = outcome.letter
             if store is not None:
-                store.save_letter(item.job.id, letter.text, letter.language, result.run_id)
+                store.save_letter(
+                    item.job.id,
+                    outcome.letter.text,
+                    outcome.letter.language,
+                    result.run_id,
+                    check_result=outcome.check_result(),
+                )
     if store is not None:
         store.finish_run(
             result.run_id,

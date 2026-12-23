@@ -20,6 +20,7 @@ def main(argv: list[str] | None = None, llm=None, sources=None) -> int:
     p_run = sub.add_parser("run", help="fetch, score and print the top jobs")
     p_run.add_argument("--profile", default=str(DEFAULT_PROFILE))
     p_run.add_argument("--top", type=int, default=5)
+    p_run.add_argument("--min-score", type=int, default=65)
     p_run.add_argument("--demo", action="store_true", help="offline demo data and fake LLM")
     p_run.add_argument("--db", help="SQLite file (default: data/jobs.sqlite, none in --demo)")
 
@@ -48,7 +49,14 @@ def main(argv: list[str] | None = None, llm=None, sources=None) -> int:
         db = args.db or (None if args.demo else str(Path("data") / "jobs.sqlite"))
         store = Store(db) if db else None
         result = run_pipeline(
-            profile, sources, llm, top_n=args.top, store=store, today=today, embedder=embedder
+            profile,
+            sources,
+            llm,
+            top_n=args.top,
+            store=store,
+            today=today,
+            embedder=embedder,
+            min_score=args.min_score,
         )
         print(f"fetched {result.fetched} jobs, scored {len(result.scored)}")
         for rank, item in enumerate(result.top, start=1):

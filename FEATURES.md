@@ -65,9 +65,9 @@ Keep the 30–40 most similar jobs before LLM scoring.
 - [x] Run totals (tokens, cost) are stored with the run
 
 ## 12. Top N selection
-- [ ] The 5 best scores above a threshold (default 65) are kept
-- [ ] Fewer than 5 are sent when fewer pass; the list is never padded
-- [ ] Ties are broken by date, newest first
+- [x] The 5 best scores above a threshold (default 65) are kept
+- [x] Fewer than 5 are sent when fewer pass; the list is never padded
+- [x] Ties are broken by date, newest first
 
 ## 13. Cover letters
 - [ ] 150–200 word letter in the language of the job post

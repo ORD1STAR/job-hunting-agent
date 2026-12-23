@@ -15,6 +15,7 @@ from agent.filters import hard_filter
 from agent.llm import LLM, Usage
 from agent.schemas import Profile, ScoredJob
 from agent.score import DEFAULT_PROMPT, score_job
+from agent.select import DEFAULT_MIN_SCORE, DEFAULT_TOP_N, select_top
 from agent.sources.base import Source
 from agent.storage import Store
 
@@ -42,7 +43,7 @@ def run_pipeline(
     profile: Profile,
     sources: list[Source],
     llm: LLM,
-    top_n: int = 5,
+    top_n: int = DEFAULT_TOP_N,
     store: Store | None = None,
     today: date | None = None,
     excluded_keywords: list[str] | None = None,
@@ -50,6 +51,7 @@ def run_pipeline(
     embedder: Embedder | None = None,
     prompt_version: str = DEFAULT_PROMPT,
     daily_token_limit: int = DEFAULT_DAILY_TOKENS,
+    min_score: int = DEFAULT_MIN_SCORE,
 ) -> RunResult:
     result = RunResult()
     if store is not None:
@@ -88,7 +90,7 @@ def run_pipeline(
                 prompt_version=outcome.prompt_version,
             )
 
-    result.top = sorted(result.scored, key=lambda s: s.result.score, reverse=True)[:top_n]
+    result.top = select_top(result.scored, n=top_n, min_score=min_score)
     if store is not None:
         store.finish_run(
             result.run_id,

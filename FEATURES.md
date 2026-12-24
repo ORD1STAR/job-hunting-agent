@@ -85,9 +85,9 @@ Keep the 30–40 most similar jobs before LLM scoring.
 - [x] Headless browser check opens the rendered preview with no console errors
 
 ## 16. Email delivery
-- [ ] SMTP sender (Gmail app password or any SMTP) configured from environment variables
-- [ ] Dry-run mode writes the email to `out/` instead of sending
-- [ ] Every sent email is saved in SQLite
+- [x] SMTP sender (Gmail app password or any SMTP) configured from environment variables
+- [x] Dry-run mode writes the email to `out/` instead of sending
+- [x] Every sent email is saved in SQLite
 
 ## 17. Tracing
 One trace per run with child spans.

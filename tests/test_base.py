@@ -103,7 +103,8 @@ def test_anthropic_llm_refusal_raises():
         )
 
 
-def test_cli_demo_run(capsys):
-    assert main(["run", "--demo", "--top", "3"]) == 0
+def test_cli_demo_run(capsys, tmp_path):
+    assert main(["run", "--demo", "--top", "3", "--out", str(tmp_path)]) == 0
     out = capsys.readouterr().out
     assert "fetched 8 jobs" in out and "1. [" in out
+    assert "email written to" in out and len(list(tmp_path.glob("*.html"))) == 1

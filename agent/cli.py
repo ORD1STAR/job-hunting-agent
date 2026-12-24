@@ -21,6 +21,7 @@ def main(argv: list[str] | None = None, llm=None, sources=None) -> int:
     p_run.add_argument("--profile", default=str(DEFAULT_PROFILE))
     p_run.add_argument("--top", type=int, default=5)
     p_run.add_argument("--min-score", type=int, default=65)
+    p_run.add_argument("--preview", help="write the HTML email to this file")
     p_run.add_argument("--demo", action="store_true", help="offline demo data and fake LLM")
     p_run.add_argument("--db", help="SQLite file (default: data/jobs.sqlite, none in --demo)")
 
@@ -62,6 +63,15 @@ def main(argv: list[str] | None = None, llm=None, sources=None) -> int:
         for rank, item in enumerate(result.top, start=1):
             r = item.result
             print(f"{rank}. [{r.score}] {item.job.title} - {item.job.company}: {r.one_line_reason}")
+        if args.preview:
+            from datetime import date
+
+            from agent.emailer import render_email
+
+            _, html = render_email(result.top, result.letters, today or date.today())
+            Path(args.preview).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.preview).write_text(html, encoding="utf-8")
+            print(f"email preview written to {args.preview}")
         if result.budget_stopped:
             print("stopped early: daily token limit reached")
         print(json.dumps(result.totals))

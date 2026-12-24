@@ -80,9 +80,9 @@ Keep the 30–40 most similar jobs before LLM scoring.
 - [x] The check result is stored with the letter
 
 ## 15. HTML email
-- [ ] "Top N jobs for <date>" email with one card per job: title, company, score, reason, skills, link, letter
-- [ ] Rendered with escaping so job text cannot inject HTML
-- [ ] Headless browser check opens the rendered preview with no console errors
+- [x] "Top N jobs for <date>" email with one card per job: title, company, score, reason, skills, link, letter
+- [x] Rendered with escaping so job text cannot inject HTML
+- [x] Headless browser check opens the rendered preview with no console errors
 
 ## 16. Email delivery
 - [ ] SMTP sender (Gmail app password or any SMTP) configured from environment variables

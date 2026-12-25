@@ -24,6 +24,7 @@ def main(argv: list[str] | None = None, llm=None, sources=None) -> int:
     p_run.add_argument("--preview", help="write the HTML email to this file")
     p_run.add_argument("--send", action="store_true", help="send the email over SMTP")
     p_run.add_argument("--out", default="out", help="dry-run output folder")
+    p_run.add_argument("--traces", default="traces", help="JSONL trace folder (no Langfuse keys)")
     p_run.add_argument("--demo", action="store_true", help="offline demo data and fake LLM")
     p_run.add_argument("--db", help="SQLite file (default: data/jobs.sqlite, none in --demo)")
 
@@ -51,6 +52,9 @@ def main(argv: list[str] | None = None, llm=None, sources=None) -> int:
 
         db = args.db or (None if args.demo else str(Path("data") / "jobs.sqlite"))
         store = Store(db) if db else None
+        from agent.tracing import Trace, default_backend
+
+        trace = Trace("daily_run", backend=default_backend(trace_dir=args.traces))
         result = run_pipeline(
             profile,
             sources,
@@ -60,6 +64,7 @@ def main(argv: list[str] | None = None, llm=None, sources=None) -> int:
             today=today,
             embedder=embedder,
             min_score=args.min_score,
+            trace=trace,
         )
         print(f"fetched {result.fetched} jobs, scored {len(result.scored)}")
         for rank, item in enumerate(result.top, start=1):
@@ -75,14 +80,16 @@ def main(argv: list[str] | None = None, llm=None, sources=None) -> int:
             Path(args.preview).parent.mkdir(parents=True, exist_ok=True)
             Path(args.preview).write_text(html, encoding="utf-8")
             print(f"email preview written to {args.preview}")
-        where = deliver(
-            subject,
-            html,
-            dry_run=not args.send,
-            out_dir=args.out,
-            store=store,
-            run_id=result.run_id,
-        )
+        with trace.span("email_send", dry_run=not args.send, jobs=len(result.top)):
+            where = deliver(
+                subject,
+                html,
+                dry_run=not args.send,
+                out_dir=args.out,
+                store=store,
+                run_id=result.run_id,
+            )
+        trace.flush()
         print(f"email {'sent to' if args.send else 'written to'} {where}")
         if result.budget_stopped:
             print("stopped early: daily token limit reached")

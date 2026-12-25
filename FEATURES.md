@@ -91,9 +91,9 @@ Keep the 30–40 most similar jobs before LLM scoring.
 
 ## 17. Tracing
 One trace per run with child spans.
-- [ ] Spans: fetch.<source>, dedupe_filter, embed_rank, score.job, cover_letter.job, grounding_check, email_send
-- [ ] Langfuse backend when the SDK and keys are present, local JSONL traces otherwise
-- [ ] Tags: source, model, prompt version; final top scores attached to the trace
+- [x] Spans: fetch.<source>, dedupe_filter, embed_rank, score.job, cover_letter.job, grounding_check, email_send
+- [x] Langfuse backend when the SDK and keys are present, local JSONL traces otherwise
+- [x] Tags: source, model, prompt version; final top scores attached to the trace
 
 ## 18. Personal data masking
 - [ ] Phone numbers and emails from the CV are masked in traces and logs

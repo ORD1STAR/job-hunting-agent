@@ -17,6 +17,7 @@ class ScoreOutcome:
     usage: Usage
     prompt_version: str
     model: str
+    user_prompt: str
 
 
 def build_prompt(profile: Profile, job: Job) -> str:
@@ -36,9 +37,8 @@ def score_job(
     model: str = SCORING_MODEL,
 ) -> ScoreOutcome:
     prompt = load_prompt(prompt_version)
-    result = llm.structured(
-        model=model, system=prompt.text, user=build_prompt(profile, job), schema=JobScore
-    )
+    user = build_prompt(profile, job)
+    result = llm.structured(model=model, system=prompt.text, user=user, schema=JobScore)
     score: JobScore = result.parsed
     total = sum(score.sub_scores.model_dump().values())
     # the rubric is the contract: trust the sub-scores over a mis-added total
@@ -50,4 +50,4 @@ def score_job(
         score = score.model_copy(
             update={"score": min(score.score, INJECTION_SCORE_CAP), "red_flags": flags}
         )
-    return ScoreOutcome(score, result.usage, prompt.version, model)
+    return ScoreOutcome(score, result.usage, prompt.version, model, user)

@@ -28,7 +28,43 @@ def main(argv: list[str] | None = None, llm=None, sources=None) -> int:
     p_run.add_argument("--demo", action="store_true", help="offline demo data and fake LLM")
     p_run.add_argument("--db", help="SQLite file (default: data/jobs.sqlite, none in --demo)")
 
+    p_eval = sub.add_parser("eval", help="compare scorer variants against your labels")
+    p_eval.add_argument("--labeled", default="eval/labeled_jobs.json")
+    p_eval.add_argument("--profile", default=str(DEFAULT_PROFILE))
+    p_eval.add_argument(
+        "--variants",
+        nargs="+",
+        default=["score_v1", "score_v2"],
+        help="prompt versions; add @model to change the model",
+    )
+    p_eval.add_argument("--repeats", type=int, default=3)
+    p_eval.add_argument("--out", default="eval/report.md")
+    p_eval.add_argument("--demo", action="store_true", help="sample labels and fake LLM")
+
     args = parser.parse_args(argv)
+
+    if args.command == "eval":
+        from agent.evaluate import Variant, compare, load_labeled, report_markdown
+
+        if args.demo:
+            from agent.demo import SAMPLES, demo_llm, demo_profile
+
+            profile, llm = demo_profile(), llm or demo_llm()
+            labeled = load_labeled(SAMPLES / "labeled_jobs.json")
+        else:
+            from agent.llm import AnthropicLLM
+
+            profile, llm = load_profile(args.profile), llm or AnthropicLLM()
+            labeled = load_labeled(args.labeled)
+        variants = []
+        for spec in args.variants:
+            prompt, _, model = spec.partition("@")
+            variants.append(Variant(spec, prompt, model) if model else Variant(spec, prompt))
+        report = report_markdown(compare(llm, profile, labeled, variants, args.repeats))
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(report, encoding="utf-8")
+        print(report)
+        return 0
 
     if args.command == "run":
         from agent.pipeline import run_pipeline

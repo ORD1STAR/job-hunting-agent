@@ -102,9 +102,9 @@ One trace per run with child spans.
 
 ## 19. Evaluation
 Check the scorer against your own ratings.
-- [ ] Labeled set format (good / medium / bad) and an `eval` command
-- [ ] Spearman correlation, top-5 hit rate and score stability (3 runs, spread)
-- [ ] Two prompt versions or models can be compared in one report
+- [x] Labeled set format (good / medium / bad) and an `eval` command
+- [x] Spearman correlation, top-5 hit rate and score stability (3 runs, spread)
+- [x] Two prompt versions or models can be compared in one report
 
 ## 20. Profile builder and daily schedule
 - [ ] CV PDF → text → `profile.json` via the extraction model; the user edits and approves it

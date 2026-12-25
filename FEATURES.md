@@ -96,9 +96,9 @@ One trace per run with child spans.
 - [x] Tags: source, model, prompt version; final top scores attached to the trace
 
 ## 18. Personal data masking
-- [ ] Phone numbers and emails from the CV are masked in traces and logs
-- [ ] Masking applies to prompts and outputs before they leave the process
-- [ ] Unit tests cover the masking rules
+- [x] Phone numbers and emails from the CV are masked in traces and logs
+- [x] Masking applies to prompts and outputs before they leave the process
+- [x] Unit tests cover the masking rules
 
 ## 19. Evaluation
 Check the scorer against your own ratings.

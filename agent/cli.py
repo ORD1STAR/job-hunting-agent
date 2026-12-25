@@ -52,9 +52,12 @@ def main(argv: list[str] | None = None, llm=None, sources=None) -> int:
 
         db = args.db or (None if args.demo else str(Path("data") / "jobs.sqlite"))
         store = Store(db) if db else None
+        from agent.mask import Masker, install_log_masking
         from agent.tracing import Trace, default_backend
 
-        trace = Trace("daily_run", backend=default_backend(trace_dir=args.traces))
+        masker = Masker(extra_terms=[profile.name])
+        install_log_masking(masker)
+        trace = Trace("daily_run", backend=default_backend(trace_dir=args.traces), masker=masker)
         result = run_pipeline(
             profile,
             sources,

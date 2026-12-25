@@ -14,6 +14,8 @@ from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
+from agent.mask import Masker
+
 log = logging.getLogger(__name__)
 
 
@@ -35,7 +37,7 @@ class Span:
 
 
 class Trace:
-    def __init__(self, name: str, tags: list[str] | None = None, backend=None):
+    def __init__(self, name: str, tags: list[str] | None = None, backend=None, masker=None):
         self.id = uuid.uuid4().hex
         self.name = name
         self.tags = list(tags or [])
@@ -43,6 +45,7 @@ class Trace:
         self.spans: list[Span] = []
         self.scores: dict[str, object] = {}
         self.backend = backend
+        self.masker = masker or Masker()
 
     def add_tags(self, *tags: str) -> None:
         for tag in tags:
@@ -89,14 +92,17 @@ class Trace:
         self.scores[name] = value
 
     def to_dict(self) -> dict:
-        return {
-            "id": self.id,
-            "name": self.name,
-            "started_at": self.started_at,
-            "tags": self.tags,
-            "scores": self.scores,
-            "spans": [s.to_dict() for s in self.spans],
-        }
+        """Export form; personal data is masked here, before anything leaves the process."""
+        return self.masker.value(
+            {
+                "id": self.id,
+                "name": self.name,
+                "started_at": self.started_at,
+                "tags": self.tags,
+                "scores": self.scores,
+                "spans": [s.to_dict() for s in self.spans],
+            }
+        )
 
     def flush(self) -> None:
         if self.backend is not None:
@@ -126,12 +132,12 @@ class LangfuseBackend:
         self.client = client
 
     def export(self, trace: Trace) -> None:
-        lf_trace = self.client.trace(id=trace.id, name=trace.name, tags=trace.tags)
-        for span in trace.spans:
-            data = span.to_dict()
-            if span.kind == "generation":
+        exported = trace.to_dict()
+        lf_trace = self.client.trace(id=trace.id, name=trace.name, tags=exported["tags"])
+        for data in exported["spans"]:
+            if data["kind"] == "generation":
                 lf_trace.generation(
-                    name=span.name,
+                    name=data["name"],
                     model=data.get("model"),
                     input=data.get("input"),
                     output=data.get("output"),
@@ -139,8 +145,8 @@ class LangfuseBackend:
                     metadata=data,
                 )
             else:
-                lf_trace.span(name=span.name, metadata=data)
-        for name, value in trace.scores.items():
+                lf_trace.span(name=data["name"], metadata=data)
+        for name, value in exported["scores"].items():
             if isinstance(value, int | float):
                 lf_trace.score(name=name, value=value)
             else:

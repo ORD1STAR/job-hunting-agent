@@ -8,9 +8,20 @@ DEFAULT_PROFILE = Path("data") / "profile.json"
 
 
 def load_profile(path: str | Path):
-    from agent.schemas import Profile
+    from agent.profile import load_profile as load_approved
 
-    return Profile.model_validate_json(Path(path).read_text(encoding="utf-8"))
+    return load_approved(path)
+
+
+def default_sources():
+    from agent.sources.adzuna import AdzunaSource
+    from agent.sources.remoteok import RemoteOKSource
+    from agent.sources.remotive import RemotiveSource
+    from agent.sources.rss import RssSource
+
+    sources = [RemotiveSource(), RemoteOKSource(), RssSource(name="weworkremotely")]
+    adzuna = AdzunaSource()
+    return sources + [adzuna] if adzuna.enabled else sources
 
 
 def main(argv: list[str] | None = None, llm=None, sources=None) -> int:
@@ -41,7 +52,34 @@ def main(argv: list[str] | None = None, llm=None, sources=None) -> int:
     p_eval.add_argument("--out", default="eval/report.md")
     p_eval.add_argument("--demo", action="store_true", help="sample labels and fake LLM")
 
+    p_prof = sub.add_parser("profile", help="build, show or approve the profile")
+    p_prof.add_argument("action", choices=("build", "approve", "show"))
+    p_prof.add_argument("cv", nargs="?", help="CV PDF (for build)")
+    p_prof.add_argument("--profile", default=str(DEFAULT_PROFILE))
+
     args = parser.parse_args(argv)
+
+    if args.command == "profile":
+        from agent.profile import approve_profile, build_profile, extract_cv_text, save_profile
+        from agent.profile import load_profile as load_any
+
+        if args.action == "build":
+            if not args.cv:
+                parser.error("profile build needs the CV PDF path")
+            from agent.llm import AnthropicLLM
+
+            profile, _ = build_profile(llm or AnthropicLLM(), extract_cv_text(args.cv))
+            save_profile(profile, args.profile)
+            print(
+                f"draft written to {args.profile}: review and edit it, then run "
+                "`python -m agent profile approve`"
+            )
+        elif args.action == "approve":
+            approve_profile(args.profile)
+            print(f"{args.profile} approved")
+        else:
+            print(load_any(args.profile, require_approved=False).model_dump_json(indent=2))
+        return 0
 
     if args.command == "eval":
         from agent.evaluate import Variant, compare, load_labeled, report_markdown
@@ -76,11 +114,10 @@ def main(argv: list[str] | None = None, llm=None, sources=None) -> int:
             today, embedder = DEMO_TODAY, None
         else:
             from agent.llm import AnthropicLLM
-            from agent.sources.remotive import RemotiveSource
 
             profile = load_profile(args.profile)
             llm = llm or AnthropicLLM()
-            sources = sources or [RemotiveSource()]
+            sources = sources or default_sources()
             from agent.embed import get_embedder
 
             today, embedder = None, get_embedder()

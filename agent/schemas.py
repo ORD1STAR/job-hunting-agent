@@ -28,6 +28,9 @@ class Profile(BaseModel):
     nice_to_have_keywords: list[str] = []
     deal_breakers: list[str] = []
     min_salary: int | None = None
+    approved: bool = Field(
+        default=False, description="set by the user after review, never by the model"
+    )
 
     def skill_names(self) -> list[str]:
         return [s.name for s in self.skills]

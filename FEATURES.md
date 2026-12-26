@@ -107,6 +107,6 @@ Check the scorer against your own ratings.
 - [x] Two prompt versions or models can be compared in one report
 
 ## 20. Profile builder and daily schedule
-- [ ] CV PDF → text → `profile.json` via the extraction model; the user edits and approves it
-- [ ] `run` refuses an unapproved profile
-- [ ] GitHub Actions workflow runs the pipeline daily with secrets for keys
+- [x] CV PDF → text → `profile.json` via the extraction model; the user edits and approves it
+- [x] `run` refuses an unapproved profile
+- [x] GitHub Actions workflow runs the pipeline daily with secrets for keys

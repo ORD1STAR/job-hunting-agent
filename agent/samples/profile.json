@@ -70,5 +70,6 @@
     "unpaid internship",
     "commission only"
   ],
-  "min_salary": null
+  "min_salary": null,
+  "approved": true
 }

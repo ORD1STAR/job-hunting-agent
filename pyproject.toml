@@ -17,6 +17,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5"]
 embeddings = ["sentence-transformers>=2.6"]
+cv = ["pdfplumber>=0.10"]
 
 [tool.setuptools.packages.find]
 include = ["agent*"]

@@ -1,0 +1,59 @@
+name: daily-job-run
+
+# Disabled until the repository variable JOB_AGENT_ENABLED is set to "true".
+# Secrets: ANTHROPIC_API_KEY, PROFILE_JSON (the approved profile), SMTP_HOST,
+# SMTP_PORT, SMTP_USER, SMTP_PASSWORD, EMAIL_TO; optional ADZUNA_APP_ID,
+# ADZUNA_APP_KEY, LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY, LANGFUSE_HOST.
+
+on:
+  schedule:
+    - cron: "30 6 * * *"   # 06:30 UTC every day
+  workflow_dispatch:
+
+concurrency:
+  group: daily-job-run
+  cancel-in-progress: false
+
+jobs:
+  run:
+    if: ${{ vars.JOB_AGENT_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      # keep the SQLite history between runs so known jobs are not re-scored
+      - uses: actions/cache@v4
+        with:
+          path: data/jobs.sqlite
+          key: jobs-db-${{ github.run_id }}
+          restore-keys: jobs-db-
+
+      - name: Write the approved profile
+        env:
+          PROFILE_JSON: ${{ secrets.PROFILE_JSON }}
+        run: |
+          mkdir -p data
+          printf '%s' "$PROFILE_JSON" > data/profile.json
+
+      - name: Run the pipeline and send the email
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+          LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
+          LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
+          LANGFUSE_HOST: ${{ secrets.LANGFUSE_HOST }}
+        run: python -m agent run --profile data/profile.json --send

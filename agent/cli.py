@@ -13,6 +13,15 @@ def load_profile(path: str | Path):
     return load_approved(path)
 
 
+def load_style(path: str | Path) -> list[str]:
+    """Writing samples for cover letters; missing file means no samples."""
+    path = Path(path)
+    if not path.exists():
+        return []
+    paragraphs = path.read_text(encoding="utf-8").split("\n\n")
+    return [p.strip() for p in paragraphs if p.strip()]
+
+
 def default_sources():
     from agent.sources.adzuna import AdzunaSource
     from agent.sources.remoteok import RemoteOKSource
@@ -36,6 +45,11 @@ def main(argv: list[str] | None = None, llm=None, sources=None) -> int:
     p_run.add_argument("--send", action="store_true", help="send the email over SMTP")
     p_run.add_argument("--out", default="out", help="dry-run output folder")
     p_run.add_argument("--traces", default="traces", help="JSONL trace folder (no Langfuse keys)")
+    p_run.add_argument(
+        "--style",
+        default=str(Path("data") / "style.txt"),
+        help="your own paragraphs, blank-line separated, to guide letter tone",
+    )
     p_run.add_argument("--demo", action="store_true", help="offline demo data and fake LLM")
     p_run.add_argument("--db", help="SQLite file (default: data/jobs.sqlite, none in --demo)")
 
@@ -141,6 +155,7 @@ def main(argv: list[str] | None = None, llm=None, sources=None) -> int:
             embedder=embedder,
             min_score=args.min_score,
             trace=trace,
+            style_samples=load_style(args.style),
         )
         print(f"fetched {result.fetched} jobs, scored {len(result.scored)}")
         for rank, item in enumerate(result.top, start=1):

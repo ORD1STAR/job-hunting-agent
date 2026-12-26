@@ -70,3 +70,12 @@ def test_pipeline_writes_letters_for_top_jobs(tmp_path):
     assert set(result.letters) == {s.job.id for s in result.top}
     assert store.count("letters") == len(result.top)
     assert "Fintrail" in store.get_letter("remotive-1001")["text"]
+
+
+def test_cli_loads_style_file(tmp_path):
+    from agent.cli import load_style
+
+    style = tmp_path / "style.txt"
+    style.write_text("First paragraph.\n\nSecond paragraph.\n", encoding="utf-8")
+    assert load_style(style) == ["First paragraph.", "Second paragraph."]
+    assert load_style(tmp_path / "missing.txt") == []
